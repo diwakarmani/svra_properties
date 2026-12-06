@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SVRA Properties
 
-## Getting Started
+Marketing and landing site for **SVRA Properties** — property management software that helps owners and managers simplify rent collection, maintenance, tenants and reporting in one place.
 
-First, run the development server:
+**Live site:** https://svraproperties.com
+
+## Pages
+
+| Route | Description |
+|---|---|
+| `/` | Landing page: Hero, Challenges, Powerful Features, Onboarding, Pricing, Testimonials, Call to Action and Footer |
+| `/signin` | Sign-in page |
+| `/signup` | Sign-up page |
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router) and React 19
+- TypeScript
+- [Tailwind CSS 4](https://tailwindcss.com)
+- [Framer Motion](https://www.framer.com/motion/) for animation
+- [Headless UI](https://headlessui.com) and [Lucide](https://lucide.dev) icons
+
+## Getting started
+
+Requires Node.js 20 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build    # production build
+npm start        # serve the production build
+npm run lint     # lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+src/
+  app/            # routes (/, /signin, /signup), global styles, layout and metadata
+  components/     # page sections: Hero, Challenges, PowerfulFeatures, Onboarding,
+                  # Pricing, Testimonials, CTA, Footer, Navbar, Form
+public/           # static assets
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The site is hosted on [Vercel](https://vercel.com) (project `svra-properties`) and served at **https://svraproperties.com** and **https://www.svraproperties.com**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Framework preset: Next.js (no environment variables required)
+- DNS is managed at GoDaddy: an `A` record for `@` pointing to Vercel (`76.76.21.21`) and a `CNAME` for `www` pointing to `cname.vercel-dns.com`
+- Email records (Microsoft 365) on the domain are separate and must be left unchanged
 
-## Deploy on Vercel
+To deploy manually with the Vercel CLI:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+vercel deploy --prod
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To get automatic deployments on every push, connect this repository to the Vercel project (Project Settings → Git).
+
+## Origin
+
+Initial version was built by [@satyam1407](https://github.com/satyam1407) in [satyam1407/svra_propertie](https://github.com/satyam1407/svra_propertie); this repository continues that work with its history preserved.
+
+## License
+
+All rights reserved © SVRA Technologies Private Limited.
