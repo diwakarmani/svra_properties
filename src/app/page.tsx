@@ -4,8 +4,8 @@ import Hero from '@/components/Hero'
 import Challenges from '@/components/Challenges'
 import PowerfulFeatures from '@/components/PowerfulFeatures'
 import Onboarding from '@/components/Onboarding'
-import Pricing from '@/components/Pricing'
-import Testimonials from '@/components/Testimonials'
+import FAQ from '@/components/FAQ'
+import Roles from '@/components/Roles'
 import CTA from '@/components/CTA'
 import Footer from '@/components/Footer'
 import Form from '@/components/Form'
@@ -19,9 +19,9 @@ export default function Home() {
         <Hero />
         <Challenges />
         <PowerfulFeatures />
+        <Roles />
         <Onboarding />
-        <Pricing />
-        <Testimonials />
+        <FAQ />
         <CTA />
         <Footer />
         {/* <Form /> */}

@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import { fadeInUp, staggerContainer } from "@/lib/animations";
 import { useInView } from "react-intersection-observer";
-import { ArrowRight } from "lucide-react";
 
 export default function PowerfulFeatures() {
   const [ref, inView] = useInView({
@@ -112,13 +111,7 @@ export default function PowerfulFeatures() {
                   {feature.description}
                 </p>
 
-                <motion.button
-                  whileHover={{ x: 5 }}
-                  className="flex items-center gap-2 text-teal-700 font-semibold group/button"
-                >
-                  {feature.cta}
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover/button:translate-x-1" />
-                </motion.button>
+
               </div>
             </motion.div>
           ))}

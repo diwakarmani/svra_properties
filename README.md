@@ -8,9 +8,9 @@ Marketing and landing site for **SVRA Properties** — property management softw
 
 | Route | Description |
 |---|---|
-| `/` | Landing page: Hero, Challenges, Powerful Features, Onboarding, Pricing, Testimonials, Call to Action and Footer |
-| `/signin` | Sign-in page |
-| `/signup` | Sign-up page |
+| `/` | Landing page: Hero, Challenges, Powerful Features, Roles, Onboarding, FAQ, Call to Action and Footer |
+| `/signin` | One-time-code sign-in for new and returning users (screens only; code delivery and verification not yet connected) |
+| `/contact` | Contact form; creates a support ticket in SVRA TMS (`/signup` redirects to `/signin`) |
 
 ## Tech stack
 
@@ -41,9 +41,9 @@ npm run lint     # lint
 
 ```
 src/
-  app/            # routes (/, /signin, /signup), global styles, layout and metadata
+  app/            # routes (/, /signin, /contact, /api/enquiry), global styles, layout and metadata
   components/     # page sections: Hero, Challenges, PowerfulFeatures, Onboarding,
-                  # Pricing, Testimonials, CTA, Footer, Navbar, Form
+                  # Pricing, Testimonials, CTA, Footer, Navbar, ContactForm
 public/           # static assets
 ```
 
@@ -51,7 +51,7 @@ public/           # static assets
 
 The site is hosted on [Vercel](https://vercel.com) (project `svra-properties`) and served at **https://svraproperties.com** and **https://www.svraproperties.com**.
 
-- Framework preset: Next.js (no environment variables required)
+- Framework preset: Next.js (no environment variables required; `ENQUIRY_API_URL` optionally overrides the ticket API)
 - DNS is managed at GoDaddy: an `A` record for `@` pointing to Vercel (`76.76.21.21`) and a `CNAME` for `www` pointing to `cname.vercel-dns.com`
 - Email records (Microsoft 365) on the domain are separate and must be left unchanged
 

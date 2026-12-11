@@ -14,8 +14,8 @@ export default function Onboarding() {
   const steps = [
     {
       number: '01',
-      title: 'Create Your Account',
-      description: 'Sign up in minutes to unlock powerful property and expense management tools. Choose your role: Owner, Manager, or Investor.',
+      title: 'Sign In With Email',
+      description: 'Use your email and a one-time code. New and returning users sign in the same way, with no password to remember.',
       icon: '/images/Onboarding/1.png',
       color: 'bg-blue-100 text-blue-600',
     },
@@ -36,7 +36,7 @@ export default function Onboarding() {
   ]
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-b from-gray-50 to-white">
+    <section ref={ref} id="how-it-works" className="py-20 bg-gradient-to-b from-gray-50 to-white">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -95,7 +95,7 @@ export default function Onboarding() {
                       <div className="rounded-xl overflow-hidden mb-6">
                         <Image
                           src={step.icon} // put your image in public/images
-                          alt="Create Account"
+                          alt={step.title}
                           width={500}
                           height={300}
                           className="w-full h-auto object-cover"
