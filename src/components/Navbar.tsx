@@ -15,6 +15,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const close = () => setOpen(false);
 
+  // The dashboard has its own navigation
+  if (pathname === "/dashboard") return null;
+
   return (
     <nav className="fixed top-0 w-full z-50 bg-white/95 backdrop-blur shadow-sm py-3">
       <div className="container mx-auto px-6">

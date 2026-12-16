@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ArrowLeft, BarChart3, FileText, Mail, Wrench } from 'lucide-react'
+import { DEMO_CODE, SESSION_KEY } from '@/lib/demoAuth'
 
 const inputClass =
   'w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl text-gray-900 focus:ring-2 focus:ring-teal-700 focus:border-transparent outline-none'
@@ -15,11 +17,12 @@ const benefits = [
 const RESEND_SECONDS = 30
 
 export default function SignInPage() {
-  // UI only: sending and checking the code will be connected separately
+  // Demo only: no code is sent; the fixed demo code signs in
+  const router = useRouter()
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
-  const [notice, setNotice] = useState(false)
+  const [error, setError] = useState(false)
   const [wait, setWait] = useState(0)
 
   // Countdown before another code can be requested
@@ -32,14 +35,14 @@ export default function SignInPage() {
   const requestCode = () => {
     setStep('code')
     setCode('')
-    setNotice(false)
+    setError(false)
     setWait(RESEND_SECONDS)
   }
 
   const back = () => {
     setStep('email')
     setCode('')
-    setNotice(false)
+    setError(false)
   }
 
   return (
@@ -108,7 +111,12 @@ export default function SignInPage() {
               className="space-y-5"
               onSubmit={(e) => {
                 e.preventDefault()
-                setNotice(true)
+                if (code !== DEMO_CODE) {
+                  setError(true)
+                  return
+                }
+                localStorage.setItem(SESSION_KEY, email)
+                router.push('/dashboard')
               }}
             >
               <input
@@ -120,7 +128,10 @@ export default function SignInPage() {
                 pattern="[0-9]{6}"
                 maxLength={6}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                onChange={(e) => {
+                  setCode(e.target.value.replace(/\D/g, ''))
+                  setError(false)
+                }}
                 placeholder="••••••"
                 className="w-full py-4 text-center text-2xl tracking-[0.6em] pl-[0.6em] border border-gray-300 rounded-xl text-gray-900 focus:ring-2 focus:ring-teal-700 focus:border-transparent outline-none"
               />
@@ -134,9 +145,12 @@ export default function SignInPage() {
                   </button>
                 )}
               </p>
-              {notice && (
-                <p role="status" className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-3 text-sm text-teal-800">
-                  Online sign-in is not available yet. Please contact us and we will help you with your account.
+              <p className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-3 text-center text-sm text-teal-800">
+                Note: this is a demo. Use the code <strong className="tracking-widest">{DEMO_CODE}</strong> to sign in.
+              </p>
+              {error && (
+                <p role="alert" className="text-center text-sm text-red-600">
+                  That code is not correct. Please enter {DEMO_CODE}.
                 </p>
               )}
               <button type="submit" disabled={code.length !== 6} className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold hover:bg-teal-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
