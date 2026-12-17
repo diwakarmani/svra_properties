@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Lets the dashboard link to the portal only where the portal is actually served
+  env: { NEXT_PUBLIC_EMD_PORTAL: process.env.EMD_ZONE_URL ? "on" : "" },
   async rewrites() {
     // The EMD portal is a separate Next.js zone; no rewrite unless its URL is configured
     const emd = process.env.EMD_ZONE_URL;

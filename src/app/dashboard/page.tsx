@@ -8,9 +8,12 @@ import {
 import { SESSION_KEY } from '@/lib/demoAuth'
 import { payments, profile, properties, rentByDay, stats } from './data'
 
+// The EMD portal is a separate Next.js zone, so it is reached with a full page load
+const emdEntry = process.env.NEXT_PUBLIC_EMD_PORTAL ? [{ label: 'EMD Requests', icon: FileText, href: '/emd' }] : []
+
 const menu = [
   { heading: null, items: [{ label: 'Inbox', icon: Inbox }, { label: 'Alerts', icon: Bell, badge: 3 }, { label: 'Overview', icon: LayoutGrid, active: true }] },
-  { heading: 'Properties', items: [{ label: 'Listings', icon: Building2 }, { label: 'Maintenance', icon: Wrench }, { label: 'Agreements', icon: FileText }, { label: 'Contacts', icon: Users }] },
+  { heading: 'Properties', items: [{ label: 'Listings', icon: Building2 }, { label: 'Maintenance', icon: Wrench }, { label: 'Agreements', icon: FileText }, ...emdEntry, { label: 'Contacts', icon: Users }] },
   { heading: 'Analytics', items: [{ label: 'Tenants', icon: Users, badge: 34 }, { label: 'Payments', icon: CircleDollarSign }, { label: 'Integrations', icon: Plug }, { label: 'Reports', icon: ChartLine }] },
 ]
 
@@ -77,6 +80,20 @@ function Sidebar({ email, onLogout, collapsed }: { email: string; onLogout: () =
             {group.heading && !collapsed && <p className="px-3 pb-1 text-xs text-gray-500">{group.heading}</p>}
             {group.items.map((item) => {
               const active = 'active' in item
+              if ('href' in item) {
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    aria-label={item.label}
+                    title={item.label}
+                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-gray-200 hover:bg-white/5 ${collapsed ? 'justify-center' : ''}`}
+                  >
+                    <item.icon className="h-4 w-4 shrink-0" />
+                    {!collapsed && item.label}
+                  </a>
+                )
+              }
               return (
                 // Demo: every section except the overview is switched off
                 <button
