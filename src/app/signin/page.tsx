@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, BarChart3, FileText, Mail, Wrench } from 'lucide-react'
 import { DEMO_CODE, SESSION_KEY } from '@/lib/demoAuth'
+import { EMD_AUTH, SHOW_DEMO_HINT, emdDestination, requestEmdCode, verifyEmdCode } from '@/lib/emdAuth'
 
 const inputClass =
   'w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl text-gray-900 focus:ring-2 focus:ring-teal-700 focus:border-transparent outline-none'
@@ -17,12 +18,13 @@ const benefits = [
 const RESEND_SECONDS = 30
 
 export default function SignInPage() {
-  // Demo only: no code is sent; the fixed demo code signs in
+  // Demo mode sends nothing and accepts the fixed code; emd mode asks the EMD portal
   const router = useRouter()
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [wait, setWait] = useState(0)
 
   // Countdown before another code can be requested
@@ -32,17 +34,47 @@ export default function SignInPage() {
     return () => clearTimeout(timer)
   }, [wait])
 
-  const requestCode = () => {
+  const requestCode = async () => {
+    setError(null)
+    if (EMD_AUTH) {
+      setBusy(true)
+      const failure = await requestEmdCode(email)
+      setBusy(false)
+      if (failure) {
+        setError(failure)
+        return
+      }
+    }
     setStep('code')
     setCode('')
-    setError(false)
     setWait(RESEND_SECONDS)
+  }
+
+  const verifyCode = async () => {
+    if (!EMD_AUTH) {
+      if (code !== DEMO_CODE) {
+        setError(`That code is not correct. Please enter ${DEMO_CODE}.`)
+        return
+      }
+      localStorage.setItem(SESSION_KEY, email)
+      router.push('/dashboard')
+      return
+    }
+    setBusy(true)
+    const failure = await verifyEmdCode(email, code)
+    if (failure) {
+      setBusy(false)
+      setError(failure)
+      return
+    }
+    // A full load: the portal is a separate zone
+    window.location.assign(emdDestination())
   }
 
   const back = () => {
     setStep('email')
     setCode('')
-    setError(false)
+    setError(null)
   }
 
   return (
@@ -91,7 +123,12 @@ export default function SignInPage() {
                   <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputClass} />
                 </span>
               </label>
-              <button type="submit" className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold hover:bg-teal-600 cursor-pointer">
+              {error && (
+                <p role="alert" className="text-center text-sm text-red-600">
+                  {error}
+                </p>
+              )}
+              <button type="submit" disabled={busy} className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold hover:bg-teal-600 cursor-pointer disabled:opacity-50">
                 Continue
               </button>
             </form>
@@ -111,12 +148,7 @@ export default function SignInPage() {
               className="space-y-5"
               onSubmit={(e) => {
                 e.preventDefault()
-                if (code !== DEMO_CODE) {
-                  setError(true)
-                  return
-                }
-                localStorage.setItem(SESSION_KEY, email)
-                router.push('/dashboard')
+                verifyCode()
               }}
             >
               <input
@@ -130,7 +162,7 @@ export default function SignInPage() {
                 value={code}
                 onChange={(e) => {
                   setCode(e.target.value.replace(/\D/g, ''))
-                  setError(false)
+                  setError(null)
                 }}
                 placeholder="••••••"
                 className="w-full py-4 text-center text-2xl tracking-[0.6em] pl-[0.6em] border border-gray-300 rounded-xl text-gray-900 focus:ring-2 focus:ring-teal-700 focus:border-transparent outline-none"
@@ -145,15 +177,17 @@ export default function SignInPage() {
                   </button>
                 )}
               </p>
-              <p className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-3 text-center text-sm text-teal-800">
-                Note: this is a demo. Use the code <strong className="tracking-widest">{DEMO_CODE}</strong> to sign in.
-              </p>
-              {error && (
-                <p role="alert" className="text-center text-sm text-red-600">
-                  That code is not correct. Please enter {DEMO_CODE}.
+              {SHOW_DEMO_HINT && (
+                <p className="rounded-xl bg-teal-50 border border-teal-200 px-4 py-3 text-center text-sm text-teal-800">
+                  Note: this is a demo. Use the code <strong className="tracking-widest">{DEMO_CODE}</strong> to sign in.
                 </p>
               )}
-              <button type="submit" disabled={code.length !== 6} className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold hover:bg-teal-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              {error && (
+                <p role="alert" className="text-center text-sm text-red-600">
+                  {error}
+                </p>
+              )}
+              <button type="submit" disabled={code.length !== 6 || busy} className="w-full bg-teal-700 text-white py-3 rounded-xl font-semibold hover:bg-teal-600 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                 Verify Code
               </button>
             </form>
