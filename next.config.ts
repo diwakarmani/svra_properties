@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    // The EMD portal is a separate Next.js zone; no rewrite unless its URL is configured
+    const emd = process.env.EMD_ZONE_URL;
+    if (!emd) return [];
+    return [
+      { source: "/emd", destination: `${emd}/emd` },
+      { source: "/emd/:path*", destination: `${emd}/emd/:path*` },
+    ];
+  },
   async redirects() {
     // Sign-up is closed for now; old links land on sign-in
     return [{ source: "/signup", destination: "/signin", permanent: false }];
