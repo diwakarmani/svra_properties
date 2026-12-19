@@ -9,7 +9,7 @@ Marketing and landing site for **SVRA Properties** — property management softw
 | Route | Description |
 |---|---|
 | `/` | Landing page: Hero, Challenges, Powerful Features, Roles, Onboarding, FAQ, Call to Action and Footer |
-| `/signin` | One-time-code sign-in for new and returning users (demo: no code is sent; `123456` signs in) |
+| `/signin` | One-time-code sign-in for new and returning users (a 6-digit code is emailed through Brevo; JWT session cookie; role-checked dashboard) |
 | `/dashboard` | Demo dashboard with sample data; only Log out is enabled |
 | `/contact` | Contact form; creates a support ticket in SVRA TMS (`/signup` redirects to `/signin`) |
 

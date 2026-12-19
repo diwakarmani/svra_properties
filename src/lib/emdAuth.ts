@@ -1,7 +1,5 @@
-// Real sign-in through the EMD zone (same origin). The demo in demoAuth.ts is the other mode.
+// Real sign-in through the EMD zone (same origin). The default is the OTP sign-in served by this site's own /api/auth routes.
 export const EMD_AUTH = process.env.NEXT_PUBLIC_AUTH_MODE === 'emd'
-// The demo-code hint must never reach a production build that signs in for real
-export const SHOW_DEMO_HINT = !EMD_AUTH || process.env.NODE_ENV !== 'production'
 
 async function post(action: 'request-code' | 'verify-code', body: object): Promise<string | null> {
   try {

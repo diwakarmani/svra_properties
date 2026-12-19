@@ -1,11 +1,10 @@
 'use client'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Bell, Building2, ChartLine, CircleDollarSign, FileText, Home, Inbox, LayoutGrid, LogOut,
   Menu, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plug, Plus, Smile, Users, Wrench, X,
 } from 'lucide-react'
-import { SESSION_KEY } from '@/lib/demoAuth'
 import { payments, profile, properties, rentByDay, stats } from './data'
 
 // The EMD portal is a separate Next.js zone, so it is reached with a full page load
@@ -19,11 +18,6 @@ const menu = [
 
 const card = 'rounded-lg bg-[#242528] p-5'
 const more = <span aria-hidden className="rounded bg-white/10 px-1"><MoreHorizontal className="h-4 w-4" /></span>
-
-// Returns undefined while rendering on the server, null when signed out
-const subscribe = () => () => {}
-const readSession = () => localStorage.getItem(SESSION_KEY)
-const readServerSession = () => undefined
 
 function ProfileMenu({ email, onLogout, collapsed }: { email: string; onLogout: () => void; collapsed: boolean }) {
   const [open, setOpen] = useState(false)
@@ -134,9 +128,17 @@ function Sidebar({ email, onLogout, collapsed }: { email: string; onLogout: () =
 
 export default function DashboardPage() {
   const router = useRouter()
-  const email = useSyncExternalStore(subscribe, readSession, readServerSession)
+  // undefined while checking, null when signed out; the proxy already blocks unauthenticated page loads
+  const [email, setEmail] = useState<string | null | undefined>(undefined)
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => setEmail(s?.email ?? null))
+      .catch(() => setEmail(null))
+  }, [])
 
   useEffect(() => {
     if (email === null) router.replace('/signin')
@@ -144,9 +146,9 @@ export default function DashboardPage() {
 
   if (!email) return <div className="fixed inset-0 bg-[#1b1c1e]" />
 
-  const logout = () => {
-    localStorage.removeItem(SESSION_KEY)
-    router.replace('/signin')
+  const logout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    window.location.assign('/signin')
   }
 
   return (
