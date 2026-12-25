@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import { limited, newCode, signChallenge } from '@/lib/server/otp'
 import { sendOtpEmail } from '@/lib/server/mail'
+import { checkEmail } from '@/lib/server/email'
 import { CHALLENGE_COOKIE, OTP_SECONDS, cookieOptions } from '@/lib/server/session'
 
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/
 const fail = (message: string, status: number) => NextResponse.json({ message }, { status, headers: { 'Cache-Control': 'no-store' } })
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
-  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
-  if (!EMAIL.test(email) || email.length > 254) return fail('Please enter a valid email address.', 400)
+  const checked = await checkEmail(body?.email)
+  if (!checked.ok) return fail(checked.message, 400)
+  const email = checked.email
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
   if (limited(`otp:cooldown:${email}`, 1, 30_000)) return fail('Please wait 30 seconds before asking for another code.', 429)

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { bumpChallenge, clearLimit, codeMatches, limited, readChallenge } from '@/lib/server/otp'
+import { ensureIdentity } from '@/lib/server/profile'
 import { CHALLENGE_COOKIE, SESSION_COOKIE, SESSION_SECONDS, cookieOptions, roleFor, signSession } from '@/lib/server/session'
 
 const MAX_ATTEMPTS = 5
@@ -30,8 +31,11 @@ export async function POST(request: Request) {
 
   clearLimit(`otp:verify:${email}`)
   const role = roleFor(email)
+  // Profile being down never blocks sign-in; the dashboard links the profile later
+  const identity = await ensureIdentity(email)
+  const profileId = identity.kind === 'found' ? identity.identity.profileId : null
   const res = NextResponse.json({ ok: true, role }, { headers })
   res.cookies.delete(CHALLENGE_COOKIE) // single use
-  res.cookies.set(SESSION_COOKIE, await signSession(email, role), cookieOptions(SESSION_SECONDS))
+  res.cookies.set(SESSION_COOKIE, await signSession(email, role, profileId), cookieOptions(SESSION_SECONDS))
   return res
 }
