@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Shell from './shell'
 
 export const metadata: Metadata = {
   title: 'Dashboard – SVRA Properties',
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return children
+  return <Shell>{children}</Shell>
 }

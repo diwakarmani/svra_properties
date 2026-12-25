@@ -11,7 +11,7 @@ const ROLES: Role[] = ['admin', 'owner', 'manager', 'tenant', 'investor']
 // Roles that may open the dashboard
 export const DASHBOARD_ROLES: Role[] = ['admin', 'owner', 'manager']
 
-export type Session = { email: string; role: Role }
+export type Session = { email: string; role: Role; profileId: string | null }
 
 function key() {
   const secret = process.env.AUTH_SECRET
@@ -33,8 +33,8 @@ export function roleFor(email: string): Role {
   return ROLES.includes(role) ? role : 'tenant'
 }
 
-export async function signSession(email: string, role: Role): Promise<string> {
-  return new SignJWT({ role })
+export async function signSession(email: string, role: Role, profileId: string | null = null): Promise<string> {
+  return new SignJWT(profileId ? { role, pid: profileId } : { role })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(email)
     .setIssuer('svraproperties')
@@ -51,7 +51,7 @@ export async function readSession(token: string | undefined): Promise<Session | 
     const { payload } = await jwtVerify(token, key(), { issuer: 'svraproperties', audience: 'svraproperties-web', algorithms: ['HS256'] })
     const role = payload.role as Role
     if (!payload.sub || !ROLES.includes(role)) return null
-    return { email: payload.sub, role }
+    return { email: payload.sub, role, profileId: typeof payload.pid === 'string' ? payload.pid : null }
   } catch {
     return null
   }
